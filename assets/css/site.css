@@ -383,3 +383,12 @@ footer .base { margin-top: 40px; padding-top: 16px; border-top: 1px solid rgba(2
 /* escala: no zoom padrão do navegador, o site aparece um pouco maior em telas de computador */
 @media (min-width: 1100px) { html { zoom: 1.12; } }
 @media (min-width: 1600px) { html { zoom: 1.22; } }
+
+/* alinhamento da home e da chamada final com o logo */
+.hero { grid-template-columns: 1fr minmax(0, 540px) 50%; }
+.hero-texto { grid-column: 2; padding: 64px 48px 64px 32px; }
+.hero-foto { grid-column: 3; }
+.final .faixa { grid-template-columns: 1fr minmax(0, 540px) 6% 44%; background: var(--marinho); }
+.final .principal { grid-column: 2 / 4; padding: 72px 56px 72px 32px; }
+.final .lado { grid-column: 4; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-texto { grid-column: auto; padding: 56px 32px 64px; } .final .faixa { grid-template-columns: 1fr; } .final .principal, .final .lado { grid-column: auto; } .final .principal { padding: 60px 32px; } }
