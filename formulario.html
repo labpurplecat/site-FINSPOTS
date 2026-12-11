@@ -43,9 +43,8 @@
 
 <section class="form-corpo">
   <div class="wrap form-wrap">
-  <!-- As respostas vão para labfinspots@gmail.com pelo FormSubmit. No primeiro envio, chega um e-mail de confirmação para ativar.
-       Depois de ativar, o FormSubmit mostra um código: troque o e-mail abaixo por ele, para o endereço não ficar visível no código da página. -->
-  <form id="form" action="https://formsubmit.co/labfinspots@gmail.com" method="POST" enctype="multipart/form-data" novalidate>
+  <!-- As respostas vão para o Apps Script "Finspots - Formulários do site" (conta labfinspots@gmail.com): ele guarda tudo na planilha, salva os anexos no Drive e manda o e-mail. O envio é feito pelo script no fim desta página. -->
+  <form id="form" action="https://script.google.com/macros/s/AKfycbyIjo86B3ZhrhUD2ViWpwalKcQS2ayoFez2tldKtpSfTJmV8Yazib6NxAJRjaaze5R6/exec" method="POST" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_subject" id="h-assunto" value="Formulário do Diagnóstico">
     <input type="hidden" name="_next" value="https://finspots.com.br/formulario-enviado.html">
@@ -364,7 +363,49 @@
       return;
     }
     $("h-assunto").value = "Formulário do Diagnóstico · " + $("c-loja").value.trim() + " · " + pac.value;
+    e.preventDefault();
+    enviar();
   });
+
+  // envio para o Apps Script (planilha + Drive + e-mail)
+  var URL_ENVIO = "https://script.google.com/macros/s/AKfycbyIjo86B3ZhrhUD2ViWpwalKcQS2ayoFez2tldKtpSfTJmV8Yazib6NxAJRjaaze5R6/exec";
+  function base64(arq) {
+    return new Promise(function (ok, falha) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(",")[1] || ""); };
+      r.onerror = falha;
+      r.readAsDataURL(arq);
+    });
+  }
+  function enviar() {
+    var botao = f.querySelector("button[type='submit']");
+    var textoBotao = botao.innerHTML;
+    botao.disabled = true;
+    botao.textContent = "Enviando… isso pode levar um minuto";
+    $("erro").hidden = true;
+    var campos = [], esperas = [];
+    new FormData(f).forEach(function (valor, nome) {
+      if (typeof valor !== "string") {
+        if (valor.name) esperas.push(base64(valor).then(function (b) {
+          return { campo: nome, nome: valor.name, tipo: valor.type, base64: b };
+        }));
+      } else if (nome !== "_template" && nome !== "_next") {
+        campos.push([nome, valor]);
+      }
+    });
+    Promise.all(esperas).then(function (arquivos) {
+      return fetch(URL_ENVIO, { method: "POST", body: JSON.stringify({ campos: campos, arquivos: arquivos }) });
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.ok) throw new Error(res.erro || "erro no envio");
+      window.location.href = "formulario-enviado.html";
+    }).catch(function () {
+      botao.disabled = false;
+      botao.innerHTML = textoBotao;
+      $("erro").hidden = false;
+      $("erro").textContent = "Não conseguimos enviar agora. Tente de novo em alguns minutos ou fale com a gente pelo WhatsApp.";
+      $("erro").scrollIntoView({ block: "center" });
+    });
+  }
 })();
 </script>
 </body>
