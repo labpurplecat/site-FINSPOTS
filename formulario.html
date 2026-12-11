@@ -5,12 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Formulário do Diagnóstico | Finspots</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="claude:search" content="Formulário que o cliente da Finspots preenche depois de contratar o Diagnóstico de Vendas e Finanças. Seis partes: sobre a loja, imposto e canais, gastos mês a mês numa grade de 4 meses, arquivos de vendas e anúncios, contexto e a maior dúvida, e uma parte só do pacote Completo com extratos, contas, saldo inicial e prazos. Envia por e-mail (FormSubmit).">
-<link rel="icon" type="image/png" href="assets/img/finspots-favicon.png">
+<meta name="claude:search" content="Formulário que o cliente da Finspots preenche depois de contratar o Diagnóstico de Vendas e Finanças. Seis partes: sobre a loja, imposto e canais, gastos mês a mês numa grade de 4 meses, arquivos de vendas e anúncios, contexto e a maior dúvida, e uma parte só do pacote Completo com extratos, contas, saldo inicial e prazos. Envia para um Apps Script do Google, que guarda as respostas numa planilha e os arquivos no Drive.">
+<link rel="icon" type="image/png" href="assets/img/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700;1,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 <style>
   .envio-aviso { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(5,13,34,0.55); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .25s; }
@@ -31,7 +29,7 @@
 
 <header>
   <div class="header-inner">
-    <a href="index.html" class="logo" aria-label="Finspots, início"><img src="assets/img/logo_positivo.png" alt="Finspots" width="141" height="32"></a>
+    <a href="index.html" class="logo" aria-label="Finspots, início"><img src="assets/img/logo_positivo.webp" alt="Finspots" width="141" height="32"></a>
     <a class="btn btn-secundario btn-header" href="https://wa.me/5562996653913?text=Oi%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20formul%C3%A1rio%20do%20Diagn%C3%B3stico." target="_blank" rel="noopener">Dúvida? Fale com a gente</a>
   </div>
 </header>
@@ -57,11 +55,8 @@
 
 <section class="form-corpo">
   <div class="wrap form-wrap">
-  <!-- As respostas vão para o Apps Script "Finspots - Formulários do site" (conta labfinspots@gmail.com): ele guarda tudo na planilha, salva os anexos no Drive e manda o e-mail. O envio é feito pelo script no fim desta página. -->
   <form id="form" action="https://script.google.com/macros/s/AKfycbyIjo86B3ZhrhUD2ViWpwalKcQS2ayoFez2tldKtpSfTJmV8Yazib6NxAJRjaaze5R6/exec" method="POST" enctype="multipart/form-data" novalidate>
-    <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_subject" id="h-assunto" value="Formulário do Diagnóstico">
-    <input type="hidden" name="_next" value="https://finspots.com.br/formulario-enviado.html">
     <input type="text" name="_honey" class="mel" tabindex="-1" autocomplete="off" aria-hidden="true">
     <input type="hidden" name="Formulário" value="Diagnóstico">
     <input type="hidden" name="Período analisado" id="h-periodo">
@@ -102,7 +97,7 @@
       <legend><span class="n">2</span>Imposto e canais</legend>
       <label class="campo"><span class="rotulo">Qual é o regime tributário da loja? <i>*</i></span>
         <select name="Regime tributário" id="c-regime" required>
-          <option value="">Escolha</option><option>MEI</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Não sei</option>
+          <option value="">Escolha</option><option>MEI</option><option>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option><option>Não sei</option>
         </select>
       </label>
       <label class="campo some" id="b-aliquota"><span class="rotulo">Qual a alíquota de imposto sobre as vendas?</span>
@@ -251,7 +246,19 @@
   var hoje = new Date();
   MESES.forEach(function (m, i) { var o = document.createElement("option"); o.value = i; o.textContent = m; $("c-mes").appendChild(o); });
   [hoje.getFullYear() - 1, hoje.getFullYear()].forEach(function (a) { var o = document.createElement("option"); o.value = a; o.textContent = a; $("c-ano").appendChild(o); });
-  $("c-ano").value = hoje.getFullYear();
+  // o último mês da análise precisa estar fechado: o 1º mês vai até 4 meses antes do mês atual
+  var limite = hoje.getFullYear() * 12 + hoje.getMonth() - 4;
+  $("c-ano").value = Math.floor(limite / 12) >= hoje.getFullYear() ? hoje.getFullYear() : hoje.getFullYear() - 1;
+  function mesesValidos() {
+    var a = +$("c-ano").value;
+    $("c-mes").querySelectorAll("option").forEach(function (o) {
+      if (o.value === "") return;
+      var fora = a * 12 + (+o.value) > limite;
+      o.disabled = fora; o.hidden = fora;
+      if (fora && o.selected) $("c-mes").value = "";
+    });
+  }
+  mesesValidos();
   function meses() {
     if ($("c-mes").value === "") return null;
     var m = +$("c-mes").value, a = +$("c-ano").value, out = [];
@@ -280,13 +287,13 @@
     g.innerHTML = h + "</tbody>"; g.hidden = false; $("grade-aviso").hidden = true;
     g.querySelectorAll("input").forEach(function (i) { var v = guardado[i.dataset.linha + "|" + i.dataset.col]; if (v) i.value = v; });
   }
-  $("c-mes").addEventListener("change", montaGrade); $("c-ano").addEventListener("change", montaGrade);
+  $("c-mes").addEventListener("change", montaGrade); $("c-ano").addEventListener("change", function () { mesesValidos(); montaGrade(); });
 
   // pacote
   f.querySelectorAll("input[name='Pacote']").forEach(function (r) { r.addEventListener("change", function () { mostra($("parte-completo"), r.value === "Completo" && r.checked); }); });
   mostra($("parte-completo"), false);
   // regime
-  function regime() { var v = $("c-regime").value; mostra($("b-aliquota"), v === "Simples Nacional" || v === "Lucro Presumido"); mostra($("b-das"), v === "MEI"); }
+  function regime() { var v = $("c-regime").value; mostra($("b-aliquota"), v === "Simples Nacional" || v === "Lucro Presumido" || v === "Lucro Real"); mostra($("b-das"), v === "MEI"); }
   $("c-regime").addEventListener("change", regime); regime();
   // anúncios
   f.querySelectorAll("input[name='Investe em anúncios']").forEach(function (r) { r.addEventListener("change", function () { mostra($("b-anuncios"), r.value === "Sim" && r.checked); }); });
@@ -302,8 +309,12 @@
     rep.innerHTML = lista.length ? "" : "<span class='ajuda'>Marque os canais na parte 2.</span>";
     lista.forEach(function (c) {
       var l = document.createElement("label"); l.className = "rep";
-      l.innerHTML = "<span>" + c + "</span><span class='com-sufixo'><input type='text' inputmode='numeric' data-canal='" + c + "' name='Repasse · " + c + "'><b>dias</b></span>";
-      rep.appendChild(l); if (velhos[c]) l.querySelector("input").value = velhos[c];
+      var nomeCanal = document.createElement("span"); nomeCanal.textContent = c;
+      var caixa = document.createElement("span"); caixa.className = "com-sufixo";
+      var inp = document.createElement("input"); inp.type = "text"; inp.inputMode = "numeric"; inp.dataset.canal = c; inp.name = "Repasse · " + c;
+      var dias = document.createElement("b"); dias.textContent = "dias";
+      caixa.appendChild(inp); caixa.appendChild(dias); l.appendChild(nomeCanal); l.appendChild(caixa);
+      rep.appendChild(l); if (velhos[c]) inp.value = velhos[c];
     });
     if ($("parte-completo").classList.contains("some")) rep.querySelectorAll("input").forEach(function (i) { i.disabled = true; });
   }
@@ -346,7 +357,9 @@
     if (!f.querySelector("input[name='WhatsApp']").value.trim()) falta.push("o WhatsApp");
     if (!f.querySelector("input[name='email']").checkValidity() || !f.querySelector("input[name='email']").value) falta.push("um e-mail válido");
     if (!f.querySelector("input[name='Segmento']").value.trim()) falta.push("o que a loja vende");
-    if (!meses()) falta.push("os 4 meses da análise");
+    var ms0 = meses();
+    if (!ms0) falta.push("os 4 meses da análise");
+    else if (ms0[0][1] * 12 + ms0[0][0] > limite) falta.push("4 meses que já terminaram");
     if (!$("c-regime").value) falta.push("o regime tributário");
     if ($("c-regime").value === "MEI" && !$("c-das").value.trim()) falta.push("o valor do DAS");
     if (!$("h-canais").value) falta.push("os canais de venda");
@@ -430,7 +443,7 @@
         if (valor.name) esperas.push(base64(valor).then(function (b) {
           return { campo: nome, nome: valor.name, tipo: valor.type, base64: b };
         }));
-      } else if (nome !== "_template" && nome !== "_next") {
+      } else {
         campos.push([nome, valor]);
       }
     });

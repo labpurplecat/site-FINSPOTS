@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://finspots.com.br/sitemap.xml
