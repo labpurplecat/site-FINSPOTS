@@ -12,6 +12,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700;1,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .envio-aviso { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(5,13,34,0.55); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .envio-aviso.ativo { opacity: 1; pointer-events: auto; }
+  .envio-cartao { position: relative; max-width: 420px; width: 100%; padding: 36px 30px 30px; text-align: center; color: var(--marinho); box-shadow: 0 24px 48px rgba(0,0,0,0.35); transform: rotate(-0.6deg); }
+  .envio-cartao h2 { font-size: 26px; line-height: 1.2; margin-top: 16px; }
+  .envio-cartao p { margin-top: 10px; font-size: 15px; line-height: 1.5; }
+  .envio-icone { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; }
+  .envio-roda { width: 56px; height: 56px; border-radius: 50%; border: 5px solid rgba(5,13,34,0.15); border-top-color: var(--laranja); animation: envio-gira .9s linear infinite; }
+  .envio-ok { background: #17804A; color: #fff; font-size: 34px; font-weight: 800; animation: envio-pula .45s ease-out; }
+  @keyframes envio-gira { to { transform: rotate(360deg); } }
+  @keyframes envio-pula { 0% { transform: scale(.4); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  button.enviando { background: var(--marinho) !important; color: #fff !important; cursor: wait; }
+  button.enviado { background: #17804A !important; color: #fff !important; }
+</style>
 </head>
 <body class="pagina-form">
 
@@ -377,12 +391,39 @@
       r.readAsDataURL(arq);
     });
   }
+  function aviso(estado) {
+    var el = $("envio-aviso");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "envio-aviso";
+      el.className = "envio-aviso";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.innerHTML = '<div class="envio-cartao kraft-claro"><span class="fita"></span><div class="envio-icone" id="envio-icone"></div><h2 id="envio-titulo"></h2><p id="envio-texto"></p></div>';
+      document.body.appendChild(el);
+    }
+    if (estado === "fechar") { el.classList.remove("ativo"); return; }
+    if (estado === "enviando") {
+      $("envio-icone").className = "envio-icone";
+      $("envio-icone").innerHTML = '<div class="envio-roda"></div>';
+      $("envio-titulo").textContent = "Enviando suas informações…";
+      $("envio-texto").textContent = "Isso pode levar até um minuto, por causa dos arquivos. Não feche esta página.";
+    } else {
+      $("envio-icone").className = "envio-icone envio-ok";
+      $("envio-icone").textContent = "✓";
+      $("envio-titulo").textContent = "Enviado com sucesso! 🎉";
+      $("envio-texto").textContent = "Recebemos tudo. Só um instante…";
+    }
+    el.classList.add("ativo");
+  }
   function enviar() {
     var botao = f.querySelector("button[type='submit']");
     var textoBotao = botao.innerHTML;
     botao.disabled = true;
-    botao.textContent = "Enviando… isso pode levar um minuto";
+    botao.classList.add("enviando");
+    botao.textContent = "Enviando…";
     $("erro").hidden = true;
+    aviso("enviando");
     var campos = [], esperas = [];
     new FormData(f).forEach(function (valor, nome) {
       if (typeof valor !== "string") {
@@ -397,9 +438,15 @@
       return fetch(URL_ENVIO, { method: "POST", body: JSON.stringify({ campos: campos, arquivos: arquivos }) });
     }).then(function (r) { return r.json(); }).then(function (res) {
       if (!res.ok) throw new Error(res.erro || "erro no envio");
-      window.location.href = "formulario-enviado.html";
+      botao.classList.remove("enviando");
+      botao.classList.add("enviado");
+      botao.textContent = "Enviado ✓";
+      aviso("ok");
+      setTimeout(function () { window.location.href = "formulario-enviado.html"; }, 1800);
     }).catch(function () {
+      aviso("fechar");
       botao.disabled = false;
+      botao.classList.remove("enviando");
       botao.innerHTML = textoBotao;
       $("erro").hidden = false;
       $("erro").textContent = "Não conseguimos enviar agora. Tente de novo em alguns minutos ou fale com a gente pelo WhatsApp.";
