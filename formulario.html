@@ -32,10 +32,11 @@
       <b>Tenha à mão:</b>
       <ul>
         <li>os relatórios de vendas de cada canal dos 4 meses, do jeito que a plataforma exporta (<a href="guia-exportar.html" target="_blank" rel="noopener">veja como</a>);</li>
+        <li>o que você tiver com o custo dos produtos: a sua tabela de custos, a do fornecedor ou as notas de compra;</li>
         <li>os gastos da loja em cada mês (salário do dono, aluguel, sistemas, embalagem);</li>
         <li>no pacote Completo, os extratos do banco e das carteiras dos 4 meses.</li>
       </ul>
-      <p>O custo de cada produto não entra aqui: depois do envio, a gente manda uma planilha com os seus produtos para você preencher.</p>
+      <p>Não precisa organizar nada: mande do jeito que estiver, que a gente faz o resto.</p>
     </div>
   </div>
 </section>
@@ -141,6 +142,17 @@
         <a class="como-exportar" href="guia-exportar.html" target="_blank" rel="noopener">Como exportar os relatórios? Veja o passo a passo →</a>
         <label class="upload"><input type="file" name="Vendas" id="f-vendas" multiple accept=".csv,.xlsx,.xls,.ods" required><span class="up-txt">Escolher arquivos</span></label>
       </div>
+      <div class="campo">
+        <span class="rotulo">Quanto você paga na mercadoria <i>*</i></span>
+        <span class="ajuda">Mande o que tiver, do jeito que estiver: a sua tabela de custos, a exportação do seu sistema (Bling, Tiny e parecidos), a tabela de preços do fornecedor ou os XML das notas fiscais de compra dos últimos 6 meses (o contador costuma ter). Pode ser mais de um arquivo, e .zip também.</span>
+        <a class="como-exportar" href="guia-exportar.html#custos" target="_blank" rel="noopener">Onde conseguir esses dados? →</a>
+        <label class="upload"><input type="file" name="Custos" id="f-custos" multiple accept=".xlsx,.xls,.ods,.csv,.xml,.zip,.pdf"><span class="up-txt">Escolher arquivos</span></label>
+        <label class="aceite claro"><input type="checkbox" id="c-sem-custos"><span>Não tenho nenhum registro de custo</span></label>
+      </div>
+      <div class="campo some" id="b-sem-custos">
+        <span class="rotulo">Então, quanto você gastou com mercadoria em cada mês? <i>*</i></span>
+        <span class="ajuda">O total pago aos fornecedores no mês. Preencha na tabela de gastos da parte 3, na linha "Compras de mercadoria".</span>
+      </div>
       <div class="campo some" id="b-anuncios">
         <span class="rotulo">Relatório de anúncios de cada canal, dos 4 meses <i>*</i></span>
         <label class="upload"><input type="file" name="Anuncios" id="f-anuncios" multiple accept=".csv,.xlsx,.xls,.ods,.pdf"><span class="up-txt">Escolher arquivos</span></label>
@@ -154,15 +166,15 @@
       <label class="campo"><span class="rotulo">Aconteceu algo diferente nesses meses?</span>
         <span class="ajuda">Promoção, falta de estoque, mudança de preço, conta suspensa, troca de fornecedor.</span>
         <textarea name="O que aconteceu no período" rows="3"></textarea></label>
-      <label class="campo"><span class="rotulo">Sua pergunta: o que você mais quer descobrir sobre a loja? (opcional)</span>
-        <span class="ajuda">Você tem direito a uma pergunta da sua escolha. Ela entra no relatório, respondida com os números da sua loja.</span>
+      <label class="campo"><span class="rotulo">Qual a sua maior dúvida sobre a loja hoje?</span>
+        <span class="ajuda">Ela vira uma parte do relatório, respondida com os números da sua loja.</span>
         <textarea name="Qual sua maior dúvida ou problema hoje? O que você espera descobrir com o diagnóstico?" rows="3"></textarea></label>
     </fieldset>
 
     <!-- PARTE 6: só Completo -->
     <fieldset class="parte parte-completo some" id="parte-completo">
       <legend><span class="n">6</span>Só para o pacote Completo</legend>
-      <p class="intro-parte">Estes dados são para a análise do fluxo de caixa, que responde as 3 perguntas sobre o dinheiro em conta.</p>
+      <p class="intro-parte">Estes dados são para a análise do fluxo de caixa, que responde as perguntas 11 a 13.</p>
       <div class="campo">
         <span class="rotulo">Extratos do banco e das carteiras, dos 4 meses <i>*</i></span>
         <span class="ajuda">De todas as contas por onde passa o dinheiro da loja, como banco e Mercado Pago. OFX, CSV ou Excel.</span>
@@ -215,7 +227,8 @@
     ["Outras despesas fixas", "Despesas administrativas e operacionais", "Internet, luz, telefone"],
     ["Embalagem de envio", "Embalagem de envio", "Caixas, fita, etiquetas"],
     ["Frete pago por fora", "Fretes", "Só o que não vem cobrado pelo canal"],
-    ["Anúncio fora dos canais", "MARCA", "Meta, Google, influenciadores"]
+    ["Anúncio fora dos canais", "MARCA", "Meta, Google, influenciadores"],
+    ["Compras de mercadoria", "Compras de mercadoria", "Total pago aos fornecedores", false, true]
   ];
   var f = document.getElementById("form");
   var $ = function (id) { return document.getElementById(id); };
@@ -242,11 +255,12 @@
     $("periodo-txt").textContent = txt; $("h-periodo").value = txt;
     var h = "<thead><tr><th>Gasto</th>" + ms.map(function (x) { return "<th>" + ABREV[x[0]] + "/" + String(x[1]).slice(2) + "</th>"; }).join("") + "</tr></thead><tbody>";
     GASTOS.forEach(function (gs, li) {
-      h += "<tr><th scope='row'>" + gs[0] + (gs[3] ? " <i>*</i>" : "") + "<small>" + gs[2] + "</small></th>";
+      var semc = $("c-sem-custos").checked;
+      h += "<tr" + (gs[4] ? " class='linha-compras" + (semc ? "" : " some") + "'" : "") + "><th scope='row'>" + gs[0] + (gs[3] || gs[4] ? " <i>*</i>" : "") + "<small>" + gs[2] + "</small></th>";
       ms.forEach(function (x, ci) {
         var rot = ABREV[x[0]] + "/" + x[1];
         var nome = gs[1] === "MARCA" ? "Outro · Investimento · " + rot : rot + " · " + gs[1];
-        h += "<td><input type='text' inputmode='decimal' name='" + nome + "' data-linha='" + li + "' data-col='" + ci + "' aria-label='" + gs[0] + ", " + MESES[x[0]] + "' placeholder='R$ 0'></td>";
+        h += "<td><input type='text' inputmode='decimal'" + (gs[4] && !semc ? " disabled" : "") + " name='" + nome + "' data-linha='" + li + "' data-col='" + ci + "' aria-label='" + gs[0] + ", " + MESES[x[0]] + "' placeholder='R$ 0'></td>";
       });
       h += "</tr>";
     });
@@ -282,6 +296,13 @@
   }
   $("canais").addEventListener("change", canais); $("c-canal-outro-txt").addEventListener("input", canais);
   f.querySelectorAll("input[name='Pacote']").forEach(function (r) { r.addEventListener("change", canais); });
+  // sem registro de custo: aparece a linha de compras na grade
+  function semCustos() {
+    var sem = $("c-sem-custos").checked;
+    $("b-sem-custos").classList.toggle("some", !sem);
+    document.querySelectorAll(".linha-compras").forEach(function (tr) { tr.classList.toggle("some", !sem); tr.querySelectorAll("input").forEach(function (i) { i.disabled = !sem; }); });
+  }
+  $("c-sem-custos").addEventListener("change", semCustos);
   // arquivos: nome e tamanho
   var LIM = 10 * 1024 * 1024;
   function arquivos() {
@@ -322,6 +343,11 @@
     sal.forEach(function (i) { if (i.value.trim()) temSal = true; });
     if (!temSal) falta.push("o salário do dono na parte 3 (se não tira nada, digite 0)");
     if (!$("f-vendas").files.length) falta.push("os relatórios de vendas");
+    if ($("c-sem-custos").checked) {
+      var temCompra = false;
+      document.querySelectorAll(".linha-compras input").forEach(function (i) { if (i.value.trim()) temCompra = true; });
+      if (!temCompra) falta.push("quanto você gastou com mercadoria em cada mês (parte 3)");
+    } else if (!$("f-custos").files.length) falta.push("o que você tiver com o custo dos produtos (ou marque que não tem)");
     if (anun && anun.value === "Sim" && !$("f-anuncios").files.length) falta.push("os relatórios de anúncios");
     if (pac && pac.value === "Completo") {
       if (!$("f-extratos").files.length) falta.push("os extratos");
