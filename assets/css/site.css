@@ -1,3 +1,16 @@
+/* Fontes servidas pelo próprio site (sem Google Fonts) */
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/poppins-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/poppins-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/poppins-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/poppins-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: normal; font-weight: 800; font-display: swap; src: url('../fonts/poppins-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: italic; font-weight: 600; font-display: swap; src: url('../fonts/poppins-latin-600-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: italic; font-weight: 700; font-display: swap; src: url('../fonts/poppins-latin-700-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-style: italic; font-weight: 800; font-display: swap; src: url('../fonts/poppins-latin-800-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/anton-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Space Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/space-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Space Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/space-mono-latin-700-normal.woff2') format('woff2'); }
+
 /* Finspots · site
    Voz: revista de finanças, sóbria, com detalhes de papel (fita, kraft, carimbo).
    Leitura: uma coisa por vez, de cima para baixo. Cada seção = título, um parágrafo, uma peça visual. */
@@ -24,7 +37,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
 body { font-family: 'Poppins', system-ui, sans-serif; background: var(--papel); color: var(--marinho); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
-body::before { content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; background: url('../img/grao.png') 0 0 / 256px 256px; mix-blend-mode: multiply; opacity: 0.10; }
+body::before { content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; background: url('../img/grao.webp') 0 0 / 256px 256px; mix-blend-mode: multiply; opacity: 0.10; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--laranja); outline-offset: 3px; }
@@ -34,7 +47,7 @@ a { color: inherit; }
 .estreito { max-width: 760px; }
 section { position: relative; padding: 88px 0; }
 .escuro { background: var(--marinho); color: #F3EEE4; }
-.escuro::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url('../img/grao_escuro.png') 0 0 / 256px 256px; mix-blend-mode: screen; opacity: 0.08; }
+.escuro::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url('../img/grao_escuro.webp') 0 0 / 256px 256px; mix-blend-mode: screen; opacity: 0.08; }
 .escuro > * { position: relative; z-index: 1; }
 .linha-topo { border-top: 1px solid var(--marinho); }
 
@@ -97,7 +110,25 @@ nav a:hover, nav a[aria-current="page"] { color: var(--laranja-texto); }
 .faixa-oferta i { font-style: normal; font-size: 6px; margin: 0 18px; }
 .faixa-oferta:hover .trilho { animation-play-state: paused; }
 @keyframes faixa { to { transform: translateX(-50%); } }
-@media (max-width: 960px) { nav { display: none; } }
+.menu-botao { display: none; }
+@media (max-width: 960px) {
+  .header-inner { position: relative; }
+  nav { display: none; }
+  .menu-botao { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 40px; height: 40px; padding: 0 10px; border: 1px solid var(--marinho); border-radius: 6px; background: transparent; cursor: pointer; order: 3; margin-left: -12px; }
+  .menu-botao span { display: block; height: 2px; background: var(--marinho); border-radius: 2px; transition: transform .2s, opacity .2s; }
+  .menu-botao[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .menu-botao[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .menu-botao[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  nav.aberto { display: flex; flex-direction: column; gap: 0; position: absolute; top: 100%; left: 0; right: 0; z-index: 60; background: var(--papel); border-bottom: 1px solid var(--marinho); box-shadow: var(--sombra-alta); padding: 6px 20px 12px; }
+  nav.aberto a { padding: 14px 0; font-size: 13px; border-bottom: 1px dashed var(--fio); }
+  nav.aberto a:last-child { border-bottom: none; }
+  .header-inner .logo { margin-right: auto; }
+}
+.btn-header { white-space: nowrap; flex-shrink: 0; }
+.menu-botao, .header-inner .logo { flex-shrink: 0; }
+@media (max-width: 560px) { .header-inner { gap: 10px; } .menu-botao { margin-left: 0; } }
+footer .responsavel { margin-top: 14px; font-size: 13px; line-height: 1.5; opacity: 0.85; }
+footer .responsavel a { color: inherit; }
 
 /* home dividida */
 .hero { padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
@@ -212,7 +243,7 @@ nav a:hover, nav a[aria-current="page"] { color: var(--laranja-texto); }
 .grupo-perg ul { list-style: none; margin-top: 6px; }
 .grupo-perg li { position: relative; padding: 7px 0 7px 26px; border-bottom: 1px solid var(--fio); font-size: 14.5px; line-height: 1.4; }
 .grupo-perg li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 12px; height: 7px; border-left: 2.5px solid var(--verde); border-bottom: 2.5px solid var(--verde); transform: rotate(-45deg); }
-.pacote-completo { background: linear-gradient(rgba(236,239,244,0.55), rgba(236,239,244,0.55)), #EEF1F5 url('../img/grao.png') 0 0 / 220px; background-blend-mode: normal, multiply; color: var(--marinho); box-shadow: 0 24px 48px rgba(0,0,0,0.5); }
+.pacote-completo { background: linear-gradient(rgba(236,239,244,0.55), rgba(236,239,244,0.55)), #EEF1F5 url('../img/grao.webp') 0 0 / 220px; background-blend-mode: normal, multiply; color: var(--marinho); box-shadow: 0 24px 48px rgba(0,0,0,0.5); }
 .pacote-completo .pacote-cab { border-bottom-color: var(--marinho); }
 .tudo-essencial { margin-top: 22px; display: flex; gap: 14px; align-items: center; background: #fff; padding: 14px 16px; box-shadow: var(--sombra); }
 .tudo-essencial .mais { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--laranja); color: #fff; display: grid; place-items: center; font-size: 24px; font-weight: 800; line-height: 1; }
@@ -314,7 +345,7 @@ footer .base { margin-top: 40px; padding-top: 16px; border-top: 1px solid rgba(2
 .parte legend { float: left; width: 100%; display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 800; font-style: italic; letter-spacing: -0.5px; margin-bottom: 18px; }
 .parte legend + * { clear: both; }
 .parte legend .n { width: 40px; height: 40px; border-radius: 50%; background: var(--laranja); color: #fff; display: grid; place-items: center; font-size: 19px; font-style: italic; flex: none; }
-.parte-completo { background: linear-gradient(rgba(236,239,244,0.55), rgba(236,239,244,0.55)), #EEF1F5 url('../img/grao.png') 0 0 / 220px; background-blend-mode: normal, multiply; border-top-color: var(--laranja); }
+.parte-completo { background: linear-gradient(rgba(236,239,244,0.55), rgba(236,239,244,0.55)), #EEF1F5 url('../img/grao.webp') 0 0 / 220px; background-blend-mode: normal, multiply; border-top-color: var(--laranja); }
 .intro-parte { font-size: 15px; color: var(--texto-2); margin-bottom: 14px; clear: both; }
 .campo { display: block; margin-top: 22px; }
 .campo:first-of-type { margin-top: 0; }
@@ -367,7 +398,7 @@ footer .base { margin-top: 40px; padding-top: 16px; border-top: 1px solid rgba(2
 .some { display: none !important; }
 @media (max-width: 640px) { .parte { padding: 24px 18px 22px; } .duas { grid-template-columns: 1fr; } .enviar { padding: 24px 18px; } .tenha-mao { padding: 22px 18px 18px; } }
 /* formulário: fundo cinza granulado (o mesmo do card do pacote Completo) */
-.pagina-form main { background: linear-gradient(rgba(236,239,244,0.55), rgba(236,239,244,0.55)), #EEF1F5 url('../img/grao.png') 0 0 / 220px; background-blend-mode: normal, multiply; }
+.pagina-form main { background: linear-gradient(rgba(236,239,244,0.55), rgba(236,239,244,0.55)), #EEF1F5 url('../img/grao.webp') 0 0 / 220px; background-blend-mode: normal, multiply; }
 .pagina-form .form-topo { background: transparent; }
 .pagina-form .parte-completo { background: #fff; }
 /* guia de exportação */
@@ -395,3 +426,7 @@ footer .base { margin-top: 40px; padding-top: 16px; border-top: 1px solid rgba(2
 .final .principal { grid-column: 2 / 4; padding: 72px 56px 72px 32px; }
 .final .lado { grid-column: 4; }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-texto { grid-column: auto; padding: 56px 32px 64px; } .final .faixa { grid-template-columns: 1fr; } .final .principal, .final .lado { grid-column: auto; } .final .principal { padding: 60px 32px; } }
+
+/* cabeçalho em telas pequenas (fica no fim para valer sobre as regras acima) */
+@media (max-width: 400px) { .btn-header { font-size: 11.5px; padding: 8px 10px; } .header-inner .logo img { height: 22px; } }
+@media (max-width: 359px) { .btn-header { display: none; } }
